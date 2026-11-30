@@ -1,8 +1,10 @@
+{{- $level := .level | default 2 -}}
+{{- with .page -}}
 {{- $total := add (int .Params.prep_minutes) (int .Params.cook_minutes) -}}
 <article class="recipe-card">
   <a href="{{ .RelPermalink }}">
     <div class="thumb-frame">{{ partial "thumb.html" (dict "page" . "class" "thumb") }}</div>
-    <h3>{{ .Title }}</h3>
+    <h{{ $level }} class="card-title">{{ .Title }}</h{{ $level }}>
     {{ with .Params.description }}<p>{{ . }}</p>{{ end }}
   </a>
   <ul class="badges">
@@ -10,3 +12,4 @@
     {{ with .Params.servings }}<li class="badge badge-servings">{{ . }}인분</li>{{ end }}
   </ul>
 </article>
+{{- end -}}

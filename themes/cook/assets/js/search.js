@@ -30,9 +30,10 @@
       ph.textContent = Array.from(item.title)[0] || "";
       frame.appendChild(ph);
     }
-    var h3 = document.createElement("h3");
-    h3.textContent = item.title;
-    a.appendChild(frame); a.appendChild(h3);
+    var title = document.createElement("h2");  // 검색 중엔 대표 기사(h1)가 숨으므로 결과 제목은 h2
+    title.className = "card-title";
+    title.textContent = item.title;
+    a.appendChild(frame); a.appendChild(title);
     if (item.description) {
       var p = document.createElement("p");
       p.textContent = item.description;

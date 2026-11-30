@@ -1,3 +1,4 @@
+{{- /* ctx: dict "pages" <pages> "level" 2|3 — 카드 제목 단계(바로 위 제목보다 한 단계 아래) */ -}}
 <ul class="recipe-grid">
-{{ range . }}<li>{{ partial "recipe-card.html" . }}</li>
+{{ range .pages }}<li>{{ partial "recipe-card.html" (dict "page" . "level" $.level) }}</li>
 {{ end }}</ul>

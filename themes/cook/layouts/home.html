@@ -23,7 +23,7 @@
 <div class="home-default">
 {{ with after 1 . }}
 <h2 class="section-title">최근 레시피</h2>
-{{ partial "recipe-grid.html" (first 12 .) }}
+{{ partial "recipe-grid.html" (dict "pages" (first 12 .) "level" 3) }}
 {{ end }}
 </div>
 {{ else }}

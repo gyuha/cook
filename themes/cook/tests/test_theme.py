@@ -31,6 +31,7 @@ class Page(HTMLParser):
         self.steps = 0
         self.classes_seen = set()
         self.text = []
+        self.headings = []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -42,6 +43,8 @@ class Page(HTMLParser):
             self.metas.append(a)
         if tag in ("a", "link") and a.get("href") is not None:
             self.hrefs.append(a["href"])
+        if re.fullmatch(r"h[1-6]", tag):
+            self.headings.append(int(tag[1]))
         if tag == "img":
             self.imgs.append((cls, a.get("src")))
         if "feature" in cls:
@@ -212,6 +215,12 @@ class ThemeTest(unittest.TestCase):
             self.assertEqual(item["title"], fm["title"])
             self.assertEqual(item["tags"], fm.get("tags", []))
             self.assertEqual(item["ingredients"], [i["name"] for i in fm["ingredients"]])
+
+    def test_heading_levels_never_skip(self):
+        for html in self.out.rglob("*.html"):
+            levels = parse(html).headings
+            for prev, cur in zip(levels, levels[1:]):
+                self.assertLessEqual(cur - prev, 1, f"{html.relative_to(self.out)}: {levels}")
 
     def test_home_empty_state_without_recipes(self):
         with tempfile.TemporaryDirectory() as tmp:

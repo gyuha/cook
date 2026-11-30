@@ -29,7 +29,7 @@ class SearchFilterTest(unittest.TestCase):
 
     def visible_titles(self):
         return self.page.eval_on_selector_all(
-            ".recipe-card h3, .feature h1",
+            ".recipe-card .card-title, .feature h1",
             "els => els.filter(e => e.offsetParent !== null).map(e => e.textContent.trim()).sort()")
 
     def test_default_shows_all_recipes(self):

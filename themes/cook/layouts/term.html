@@ -1,4 +1,4 @@
 {{ define "main" }}
 <h1>{{ .Title }}</h1>
-{{ partial "recipe-grid.html" .Pages.ByDate.Reverse }}
+{{ partial "recipe-grid.html" (dict "pages" .Pages.ByDate.Reverse "level" 2) }}
 {{ end }}
