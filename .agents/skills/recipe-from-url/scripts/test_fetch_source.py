@@ -1,6 +1,6 @@
 import unittest
 
-from fetch_source import classify_url, vtt_to_text
+from fetch_source import _pick_subtitle, classify_url, vtt_to_text
 
 
 class ClassifyUrlTest(unittest.TestCase):
@@ -63,6 +63,27 @@ Language: ko
 
     def test_collapses_consecutive_duplicates(self):
         self.assertEqual(vtt_to_text(self.VTT).splitlines(), ["김치를 잘게 썰어요", "밥을 넣고 볶아요"])
+
+
+
+def _tracks(*langs):
+    return {lang: [{"ext": "vtt", "url": f"https://sub/{lang}"}] for lang in langs}
+
+
+class PickSubtitleTest(unittest.TestCase):
+    def test_prefers_original_korean_over_english(self):
+        info = {"automatic_captions": _tracks("en", "en-orig", "ko", "ko-orig")}
+        self.assertEqual(_pick_subtitle(info)[0], "ko-orig")
+
+    def test_korean_before_english_when_no_original(self):
+        self.assertEqual(_pick_subtitle({"automatic_captions": _tracks("en", "ko")})[0], "ko")
+
+    def test_uploaded_subtitles_win_over_automatic(self):
+        info = {"subtitles": _tracks("en"), "automatic_captions": _tracks("ko-orig")}
+        self.assertEqual(_pick_subtitle(info)[0], "en")
+
+    def test_other_languages_ignored(self):
+        self.assertEqual(_pick_subtitle({"automatic_captions": _tracks("ja", "fr")}), (None, None))
 
 
 if __name__ == "__main__":

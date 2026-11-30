@@ -55,14 +55,25 @@ def vtt_to_text(vtt):
     return "\n".join(lines)
 
 
+# 원어 한국어 → 한국어(번역) → 원어 영어 → 영어. 알파벳순이면 en 이 ko 보다 먼저 잡힌다.
+_LANG_PREF = ("ko-orig", "ko", "en-orig", "en")
+
+
+def _lang_rank(lang):
+    for i, pref in enumerate(_LANG_PREF):
+        if lang == pref or lang.startswith(pref + "-"):
+            return i
+    return len(_LANG_PREF) if lang.startswith(("ko", "en")) else None
+
+
 def _pick_subtitle(info):
     for pool in ("subtitles", "automatic_captions"):
         tracks = info.get(pool) or {}
-        for lang in sorted(tracks):
-            if lang.startswith(("ko", "en")):
-                for fmt in tracks[lang]:
-                    if fmt.get("ext") == "vtt" and fmt.get("url"):
-                        return lang, fmt["url"]
+        ranked = sorted((r, lang) for lang in tracks if (r := _lang_rank(lang)) is not None)
+        for _, lang in ranked:
+            for fmt in tracks[lang]:
+                if fmt.get("ext") == "vtt" and fmt.get("url"):
+                    return lang, fmt["url"]
     return None, None
 
 
