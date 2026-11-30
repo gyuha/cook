@@ -1,0 +1,36 @@
+{{ define "main" }}
+{{ $recipes := (where site.RegularPages "Section" "recipes").ByDate.Reverse }}
+{{ with $recipes }}
+{{ $lead := index . 0 }}
+{{ $total := add (int $lead.Params.prep_minutes) (int $lead.Params.cook_minutes) }}
+<div class="home-default">
+<section class="feature">
+  <a class="feature-link" href="{{ $lead.RelPermalink }}">
+    <div class="feature-frame">{{ partial "thumb.html" (dict "page" $lead "class" "feature-image") }}</div>
+    <div class="feature-copy">
+      <h1>{{ $lead.Title }}</h1>
+      {{ with $lead.Params.description }}<p>{{ . }}</p>{{ end }}
+      <ul class="badges">
+        {{ if gt $total 0 }}<li class="badge">{{ $total }}분</li>{{ end }}
+        {{ with $lead.Params.servings }}<li class="badge">{{ . }}인분</li>{{ end }}
+      </ul>
+    </div>
+  </a>
+</section>
+</div>
+{{ partial "search.html" . }}
+{{ with resources.Get "js/search.js" }}{{ $js := . | resources.Minify | resources.Fingerprint }}<script src="{{ $js.RelPermalink }}" defer></script>{{ end }}
+<div class="home-default">
+{{ with after 1 . }}
+<h2 class="section-title">최근 레시피</h2>
+{{ partial "recipe-grid.html" (first 12 .) }}
+{{ end }}
+</div>
+{{ else }}
+<section class="intro">
+  <h1>{{ site.Title }}</h1>
+  {{ with site.Params.description }}<p>{{ . }}</p>{{ end }}
+</section>
+<p class="empty">아직 레시피가 없어요. 첫 레시피를 기다리는 중입니다.</p>
+{{ end }}
+{{ end }}

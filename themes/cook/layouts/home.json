@@ -1,0 +1,9 @@
+{{- $items := slice -}}
+{{- range (where site.RegularPages "Section" "recipes").ByDate.Reverse -}}
+  {{- $ing := slice -}}
+  {{- range .Params.ingredients }}{{ $ing = $ing | append .name }}{{ end -}}
+  {{- $item := dict "title" .Title "url" .RelPermalink "description" (.Params.description | default "") "tags" (.Params.tags | default slice) "ingredients" $ing -}}
+  {{- with .Params.image }}{{ $item = merge $item (dict "image" (. | relURL)) }}{{ end -}}
+  {{- $items = $items | append $item -}}
+{{- end -}}
+{{- $items | jsonify -}}

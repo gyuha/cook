@@ -1,0 +1,5 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+{{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+{{ if .Pages }}{{ partial "recipe-grid.html" .Pages.ByDate.Reverse }}{{ else }}<p class="empty">아직 레시피가 없어요.</p>{{ end }}
+{{ end }}

@@ -1,0 +1,18 @@
+baseURL = "https://cook.gyuha.com/"
+languageCode = "ko-KR"
+defaultContentLanguage = "ko"
+title = "요리 블로그"
+theme = "cook"
+
+[outputs]
+  home = ["html", "rss", "json"]
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"
+
+[params]
+  description = "영상과 SNS에서 건져 올린 레시피 모음"
+
+[minify]
+  minifyOutput = true

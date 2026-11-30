@@ -1,0 +1,13 @@
+{{- $index := "" -}}{{ with site.Home.OutputFormats.Get "json" }}{{ $index = .RelPermalink }}{{ end -}}
+<section class="search" data-index="{{ $index }}" hidden>
+  <label class="search-label" for="search-input">재료나 요리 이름으로 찾기</label>
+  <input id="search-input" class="search-input" type="search" placeholder="예: 대파, 볶음밥" autocomplete="off">
+  {{ with site.Taxonomies.tags }}
+  <ul class="tag-filter" aria-label="태그로 거르기">
+    {{ range .Alphabetical }}<li><button type="button" class="tag-chip" data-tag="{{ .Page.Title }}" aria-pressed="false">#{{ .Page.Title }}</button></li>
+    {{ end }}
+  </ul>
+  {{ end }}
+  <p class="search-status" aria-live="polite"></p>
+  <ul class="recipe-grid search-results" hidden></ul>
+</section>

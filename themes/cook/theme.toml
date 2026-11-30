@@ -1,0 +1,7 @@
+name = "cook"
+license = "MIT"
+description = "따뜻한 미니멀 요리 블로그 테마 — 레시피 카드(재료 체크리스트·번호 단계·조리시간/인분 뱃지)"
+min_version = "0.146.0"
+
+[author]
+  name = "cook"

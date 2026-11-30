@@ -1,0 +1,6 @@
+{{- /* ctx: dict "page" . "class" "thumb" */ -}}
+{{- with .page.Params.image -}}
+<img class="{{ $.class }}" src="{{ . | relURL }}" alt="" loading="lazy">
+{{- else -}}
+<span class="{{ $.class }}-placeholder" aria-hidden="true">{{ substr $.page.Title 0 1 }}</span>
+{{- end -}}

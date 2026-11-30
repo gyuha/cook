@@ -1,0 +1,72 @@
+# cook 블로그 작업 모음 — `task --list` 로 목록을 봅니다.
+version: "3"
+
+vars:
+  BASE_URL: https://cook.gyuha.com/
+  SKILL: .agents/skills/recipe-from-url/scripts
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  serve:
+    desc: 드래프트 포함 로컬 미리보기 (http://localhost:1313/)
+    cmds:
+      - hugo server -D
+
+  serve:example:
+    desc: 테마 예제 콘텐츠로 미리보기
+    cmds:
+      - hugo server --contentDir themes/cook/exampleSite/content
+
+  build:
+    desc: 배포와 같은 설정으로 public/ 에 빌드
+    cmds:
+      - hugo --gc --minify --baseURL {{.BASE_URL}}
+
+  new:
+    desc: "새 레시피 파일 만들기 (예: task new -- kimchi-stew)"
+    preconditions:
+      - sh: test -n "{{.CLI_ARGS}}"
+        msg: "파일 이름을 주세요 — 예: task new -- kimchi-stew"
+    cmds:
+      - hugo new recipes/{{.CLI_ARGS}}.md
+
+  test:
+    desc: 테마(브라우저 포함) + 스킬 테스트
+    deps: [test:theme, test:skill]
+
+  test:theme:
+    desc: 테마 렌더링·브라우저 테스트 (Playwright 필요)
+    cmds:
+      - python3 -m unittest discover -s themes/cook/tests
+
+  test:skill:
+    desc: recipe-from-url 스킬 단위 테스트
+    cmds:
+      - python3 -m unittest discover -s {{.SKILL}}
+
+  check:recipes:
+    desc: content/recipes 스키마 검증 + 원본 근거 검사 (네트워크 사용)
+    cmds:
+      - python3 {{.SKILL}}/validate_recipe.py content/recipes/*.md
+      - python3 {{.SKILL}}/check_grounding.py content/recipes/*.md
+
+  check:platforms:
+    desc: SNS 플랫폼 수집 매트릭스 라이브 재검증 (네트워크 사용)
+    cmds:
+      - python3 {{.SKILL}}/verify_platforms.py
+
+  check:
+    desc: 공개 전 점검 — 빌드 + 테스트 + 레시피 검증
+    cmds:
+      - task: build
+      - task: test
+      - task: check:recipes
+
+  clean:
+    desc: 빌드 산출물 삭제 (public/, resources/)
+    cmds:
+      - rm -rf public resources

@@ -1,0 +1,12 @@
+{{- $total := add (int .Params.prep_minutes) (int .Params.cook_minutes) -}}
+<article class="recipe-card">
+  <a href="{{ .RelPermalink }}">
+    <div class="thumb-frame">{{ partial "thumb.html" (dict "page" . "class" "thumb") }}</div>
+    <h3>{{ .Title }}</h3>
+    {{ with .Params.description }}<p>{{ . }}</p>{{ end }}
+  </a>
+  <ul class="badges">
+    {{ if gt $total 0 }}<li class="badge badge-time">{{ $total }}분</li>{{ end }}
+    {{ with .Params.servings }}<li class="badge badge-servings">{{ . }}인분</li>{{ end }}
+  </ul>
+</article>

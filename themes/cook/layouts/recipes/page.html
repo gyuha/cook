@@ -1,0 +1,50 @@
+{{ define "main" }}
+{{- $total := add (int .Params.prep_minutes) (int .Params.cook_minutes) -}}
+<article class="recipe" data-servings="{{ .Params.servings | default 1 }}">
+  <header class="recipe-header">
+    {{ with .Params.image }}<img class="hero-image" src="{{ . | relURL }}" alt="{{ $.Title }}">{{ end }}
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.description }}<p class="lede">{{ . }}</p>{{ end }}
+    <ul class="badges">
+      {{ if gt $total 0 }}<li class="badge badge-time">조리 {{ $total }}분</li>{{ end }}
+      {{ with .Params.servings }}<li class="badge badge-servings">{{ . }}인분</li>{{ end }}
+    </ul>
+    <button type="button" class="cook-mode-toggle" aria-pressed="false" hidden>조리 모드</button>
+  </header>
+
+  {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+
+  <div class="recipe-body">
+  <section class="ingredients">
+    <h2>재료</h2>
+    <div class="servings-tools" hidden>
+      <button type="button" data-step="-1" aria-label="1인분 줄이기">−</button>
+      <span><output class="servings-value" aria-live="polite">{{ .Params.servings | default 1 }}</output>인분</span>
+      <button type="button" data-step="1" aria-label="1인분 늘리기">+</button>
+    </div>
+    <ul class="ingredient-list">
+    {{ range .Params.ingredients }}<li class="ingredient"><label><input type="checkbox"> <span class="name">{{ .name }}</span> <span class="amount"><span class="amount-value" data-amount="{{ .amount }}">{{ .amount }}</span>{{ if .estimated }} <em class="estimated">(추정)</em>{{ end }}</span></label></li>
+    {{ end }}</ul>
+  </section>
+
+  <section class="steps-section">
+    <h2>만드는 법</h2>
+    <ol class="steps">
+    {{ range .Params.steps }}<li>{{ . }}</li>
+    {{ end }}</ol>
+  </section>
+  </div>
+
+  {{ with .Params.tips }}
+  <section class="tips">
+    <h2>팁</h2>
+    <ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+  </section>
+  {{ end }}
+
+  {{ with .GetTerms "tags" }}<p class="tags">{{ range . }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a> {{ end }}</p>{{ end }}
+
+  {{ with .Params.source_url }}<p class="source">출처: <a href="{{ . }}" rel="noopener noreferrer">{{ $.Params.source_platform | default "원문" }}</a></p>{{ end }}
+</article>
+{{ with resources.Get "js/recipe.js" }}{{ $js := . | resources.Minify | resources.Fingerprint }}<script src="{{ $js.RelPermalink }}" defer></script>{{ end }}
+{{ end }}

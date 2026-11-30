@@ -1,0 +1,19 @@
+# forge 루프 디렉터리 — 휘발 상태는 제외, 영속 문서만 추적
+.forge/*
+!.forge/CONTEXT.md
+!.forge/adr/
+!.forge/retro/
+!.forge/followups.md
+!.forge/codebase/
+!.forge/rules/
+!.forge/config.json
+!.forge/branch/
+
+# Hugo 빌드 산출물
+public/
+resources/
+.hugo_build.lock
+
+# 파이썬/맥OS 잡파일
+__pycache__/
+.DS_Store
