@@ -75,7 +75,7 @@ tasks:
       - task: check
       - git add -A content/recipes
       - git add -u
-      - git diff --cached --quiet || git commit -m "{{.CLI_ARGS | default "Update recipes"}}"
+      - git diff --cached --quiet || git commit -m {{if .CLI_ARGS}}{{.CLI_ARGS}}{{else}}"Update recipes"{{end}}
       - git push origin main
       - echo "배포 시작 — 진행 상황은 gh run watch, 사이트는 https://cook.gyuha.com/"
 
