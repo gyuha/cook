@@ -66,6 +66,19 @@ tasks:
       - task: test
       - task: check:recipes
 
+  deploy:
+    desc: "cook.gyuha.com 배포 — 점검 후 커밋·push (예: task deploy -- \"감자탕 추가\")"
+    preconditions:
+      - sh: '[ "$(git branch --show-current)" = main ]'
+        msg: main 브랜치에서만 배포합니다
+    cmds:
+      - task: check
+      - git add -A content/recipes
+      - git add -u
+      - git diff --cached --quiet || git commit -m "{{.CLI_ARGS | default "Update recipes"}}"
+      - git push origin main
+      - echo "배포 시작 — 진행 상황은 gh run watch, 사이트는 https://cook.gyuha.com/"
+
   clean:
     desc: 빌드 산출물 삭제 (public/, resources/)
     cmds:

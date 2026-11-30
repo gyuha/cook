@@ -1,7 +1,9 @@
-# Deploy Workflow Rule
+# Deploy Workflow Rule — cook.gyuha.com
 
-When the user inputs "배포" (or requests deployment):
-1. **Content Check**: Check the current conversation for any newly shared links, topics, articles, or research summaries that have not yet been saved as Markdown files in `content/post/YYYY/MM/`.
-2. **Post Generation**: If unposted topics/summaries exist, automatically write high-quality Hugo Markdown post files in `content/post/YYYY/MM/` with appropriate frontmatter (title, date, categories, tags, description) and detailed content.
-3. **Build & Deploy**: Execute `task deploy` to rebuild the Hugo static site (`hugo -D`), mirror `docs/` to root, commit, and push to GitHub (`gyuha.github.io`).
-4. **User Response**: Provide a clean summary of the deployment with clickable Markdown links to all newly published posts on `https://gyuha.com`.
+When the user inputs "배포" (or requests deployment) in this repository:
+1. **Content check**: If the conversation has recipe URLs that are not yet posts, create them with the `recipe-from-url` skill under `content/recipes/` (never `content/post/`).
+2. **Publish**: Set `draft = false` only on the posts the user asked to publish in this conversation; leave other drafts as they are.
+3. **Build & deploy**: Run `task deploy -- "<commit message>"`. It runs `task check` (build, theme/skill tests, recipe validation + grounding), commits recipe changes and modified tracked files, and pushes `main`. GitHub Actions (`.github/workflows/hugo.yml`) builds with `hugo.toml`'s `baseURL` and deploys to GitHub Pages. Confirm the run with `gh run watch`.
+4. **Report**: Give the run result and clickable links to the newly published posts on `https://cook.gyuha.com/recipes/<slug>/`.
+
+Never commit secrets or `.claude/settings.local.json`. If `task check` fails, stop and report instead of pushing.

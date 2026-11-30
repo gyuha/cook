@@ -1,5 +1,5 @@
 # GitHub Pages 배포 — main 에 푸시하면 Hugo 로 빌드해서 배포한다.
-# 사전 설정(1회): 저장소 Settings → Pages → Build and deployment → Source 를 "GitHub Actions" 로 지정.
+# 사전 설정(1회): Pages Source = GitHub Actions, Custom domain = cook.gyuha.com, Cloudflare DNS 에 cook CNAME → gyuha.github.io.
 name: Deploy Hugo site to Pages
 
 on:
@@ -43,7 +43,8 @@ jobs:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
           HUGO_ENVIRONMENT: production
           TZ: Asia/Seoul
-        run: hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+        # baseURL 은 hugo.toml(https://cook.gyuha.com/)을 따른다. Cloudflare 프록시 뒤라 Pages 의 base_url 은 http 로 나온다.
+        run: hugo --gc --minify
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
