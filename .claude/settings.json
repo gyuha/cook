@@ -12,6 +12,18 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "p=$(jq -r '.prompt // \"\"' | tr -d '[:space:]'); [ \"$p\" = \"배포\" ] || exit 0; cd \"${CLAUDE_PROJECT_DIR:-/Users/gyuha/workspace/cook}\" || exit 0; out=$(task deploy -- \"배포 $(date '+%Y-%m-%d %H:%M')\" 2>&1); rc=$?; echo \"[배포 훅] task deploy 종료 코드 $rc (0=push 완료 → GitHub Actions 가 cook.gyuha.com 에 배포)\"; printf '%s\\n' \"$out\" | grep -E 'FAIL|rror|OK content|git commit|main -> main|up-to-date|배포 시작' | tail -20",
+            "timeout": 300,
+            "statusMessage": "\"배포\" 감지 — cook.gyuha.com 점검·배포 중..."
+          }
+        ]
+      }
     ]
   }
 }
