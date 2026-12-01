@@ -50,4 +50,4 @@ When the prompt contains only URL lines, treat each URL as a recipe source and f
 - Do not invent commands not defined in `Taskfile.yml` or the skill scripts.
 
 ## Context File Hygiene
-Keep this file to always-on rules; put task procedures in skills. Prune rules when workflows change.
+`CLAUDE.md` is a symlink to this file — edit `AGENTS.md` only. Keep this file to always-on rules; put task procedures in skills. Prune rules when workflows change.
