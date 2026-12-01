@@ -27,6 +27,7 @@ class Page(HTMLParser):
         self.in_feature = 0
         self.feature_hrefs = []
         self.stylesheets = []
+        self.icons = []
         self.ingredients = 0
         self.steps = 0
         self.classes_seen = set()
@@ -55,6 +56,8 @@ class Page(HTMLParser):
             self.srcs.append(a["src"])
         if tag == "link" and a.get("rel") == "stylesheet":
             self.stylesheets.append(a["href"])
+        if tag == "link" and a.get("rel") in ("icon", "apple-touch-icon"):
+            self.icons.append((a.get("rel"), a.get("type"), a.get("href")))
         if tag == "li" and "ingredient" in cls:
             self.ingredients += 1
         if tag == "li" and any(t == "ol" and "steps" in c for t, c in self.stack):
@@ -168,6 +171,18 @@ class ThemeTest(unittest.TestCase):
         self.assertTrue(page.stylesheets, "no stylesheet linked")
         for href in page.stylesheets:
             self.assertTrue(href.startswith(PREFIX), href)
+            self.assertTrue((self.out / href[len(PREFIX):]).is_file(), href)
+
+    def test_favicons_linked_and_exist_in_output(self):
+        page = parse(self.out / "index.html")
+        by_href = {href: (rel, typ) for rel, typ, href in page.icons}
+        expected = {
+            f"{PREFIX}favicon.ico": ("icon", None),
+            f"{PREFIX}favicon.svg": ("icon", "image/svg+xml"),
+            f"{PREFIX}apple-touch-icon.png": ("apple-touch-icon", None),
+        }
+        for href, expected_meta in expected.items():
+            self.assertEqual(by_href.get(href), expected_meta, href)
             self.assertTrue((self.out / href[len(PREFIX):]).is_file(), href)
 
     def test_viewport_and_lang(self):
