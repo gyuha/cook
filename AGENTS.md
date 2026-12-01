@@ -14,9 +14,10 @@
 - `task new -- <slug>` — new recipe file from `archetypes/recipes.md`
 - `task test` — theme tests (incl. Playwright browser tests) + skill unit tests
 - `task check:recipes` — schema validation + grounding check (network)
+- `task check:recipes:schema` — schema validation only (no network)
 - `task check:platforms` — live re-check of the SNS fetch matrix (network)
 - `task check` — build + test + check:recipes (run before handing off)
-- `task deploy -- "<message>"` — `task check`, commit, push `main`; GitHub Actions deploys. Side effect: pushes. Run only when asked.
+- `task deploy -- "<message>"` — build + recipe schema validation (no tests or source re-fetch), commit, push `main`; GitHub Actions deploys. Side effect: pushes. Run only when asked.
 
 Single tests:
 - `python3 -m unittest discover -s themes/cook/tests -p 'test_theme.py'` (rendering, no browser)

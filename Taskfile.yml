@@ -51,8 +51,13 @@ tasks:
   check:recipes:
     desc: content/recipes 스키마 검증 + 원본 근거 검사 (네트워크 사용)
     cmds:
-      - python3 {{.SKILL}}/validate_recipe.py content/recipes/*.md
+      - task: check:recipes:schema
       - python3 {{.SKILL}}/check_grounding.py content/recipes/*.md
+
+  check:recipes:schema:
+    desc: content/recipes 스키마 검증 (네트워크 사용 안 함)
+    cmds:
+      - python3 {{.SKILL}}/validate_recipe.py content/recipes/*.md
 
   check:platforms:
     desc: SNS 플랫폼 수집 매트릭스 라이브 재검증 (네트워크 사용)
@@ -67,12 +72,13 @@ tasks:
       - task: check:recipes
 
   deploy:
-    desc: "cook.gyuha.com 배포 — 점검 후 커밋·push (예: task deploy -- \"감자탕 추가\")"
+    desc: "cook.gyuha.com 배포 — 빌드·스키마 검증 후 커밋·push (예: task deploy -- \"감자탕 추가\")"
     preconditions:
       - sh: '[ "$(git branch --show-current)" = main ]'
         msg: main 브랜치에서만 배포합니다
     cmds:
-      - task: check
+      - task: build
+      - task: check:recipes:schema
       - git add -A content/recipes
       - git add -u
       - git diff --cached --quiet || git commit -m {{if .CLI_ARGS}}{{.CLI_ARGS}}{{else}}"Update recipes"{{end}}

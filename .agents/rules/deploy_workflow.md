@@ -5,7 +5,7 @@ A prompt that is exactly "배포" triggers the `UserPromptSubmit` hook in `.clau
 For other deployment requests (e.g. "배포해줘", or when unposted URLs are in the conversation):
 1. **Content check**: If the conversation has recipe URLs that are not yet posts, create them with the `recipe-from-url` skill under `content/recipes/` (never `content/post/`).
 2. **Publish**: Set `draft = false` only on the posts the user asked to publish in this conversation; leave other drafts as they are.
-3. **Build & deploy**: Run `task deploy -- "<commit message>"`. It runs `task check` (build, theme/skill tests, recipe validation + grounding), commits recipe changes and modified tracked files, and pushes `main`. GitHub Actions (`.github/workflows/hugo.yml`) builds with `hugo.toml`'s `baseURL` and deploys to GitHub Pages. Confirm the run with `gh run watch`.
+3. **Build & deploy**: Run `task deploy -- "<commit message>"`. It runs the build and recipe schema validation without tests or source re-fetching; then it commits recipe changes and modified tracked files and pushes `main`. Run `task check:recipes` separately when source grounding needs to be checked. GitHub Actions (`.github/workflows/hugo.yml`) builds with `hugo.toml`'s `baseURL` and deploys to GitHub Pages. Confirm the run with `gh run watch`.
 4. **Report**: Give the run result and clickable links to the newly published posts on `https://cook.gyuha.com/recipes/<slug>/`.
 
-Never commit secrets or `.claude/settings.local.json`. If `task check` fails, stop and report instead of pushing.
+Never commit secrets or `.claude/settings.local.json`. If a `task deploy` check fails, stop and report instead of pushing.
